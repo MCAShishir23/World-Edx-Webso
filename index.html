@@ -1632,7 +1632,145 @@ Subscribe            </span>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div><!-- World EdX Chatbot -->
+<div class="chat-container" id="chatbot">
+  <div class="chat-header" id="chatHeader">World EdX Chatbot</div>
+  <div class="chat-body" id="chatBody"></div>
+  <div class="chat-input" id="inputContainer">
+    <input type="text" id="userInput" placeholder="Type your message..." />
+    <button onclick="handleUserInput()">Send</button>
+  </div>
+</div>
+
+<style>
+  .chat-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 350px;
+    max-width: 90%;
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+  }
+  .chat-header {
+    background: #4f46e5;
+    color: #fff;
+    padding: 15px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+  }
+  .chat-body {
+    padding: 10px;
+    height: 400px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .message {
+    margin: 5px 0;
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 80%;
+    word-wrap: break-word;
+  }
+  .bot-message { background: #e0e7ff; align-self: flex-start; }
+  .user-message { background: #4f46e5; color: #fff; align-self: flex-end; }
+  .chat-input { display: flex; border-top: 1px solid #ddd; }
+  .chat-input input, .chat-input select { flex: 1; padding: 10px; border: none; outline: none; }
+  .chat-input button { background: #4f46e5; color: #fff; border: none; padding: 10px 15px; cursor: pointer; }
+</style>
+
+<script>
+  const chatBody = document.getElementById('chatBody');
+  const inputContainer = document.getElementById('inputContainer');
+  let step = 0;
+  const formData = { customerName:'', email:'', phone:'', optIn:'' };
+
+  const questions = [
+    { key:'customerName', text:'Please enter your name:', type:'text', placeholder:'Your Name' },
+    { key:'email', text:'Please enter your email:', type:'email', placeholder:'Your Mail Id' },
+    { key:'phone', text:'Enter your phone number:', type:'text', placeholder:'Phone Number' },
+    { key:'optIn', text:'Do you agree to opt-in?', type:'select', options:['Yes','No'] }
+  ];
+
+  function addMessage(text,sender='bot'){
+    const msg=document.createElement('div');
+    msg.classList.add('message', sender==='bot'?'bot-message':'user-message');
+    msg.textContent=text;
+    chatBody.appendChild(msg);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function handleUserInput(){
+    const input=document.getElementById('userInput')||document.getElementById('userSelect');
+    const value=input.value.trim();
+    if(!value) return;
+    const currentQuestion=questions[step];
+    formData[currentQuestion.key]=value;
+    addMessage(value,'user');
+    step++;
+    inputContainer.innerHTML='';
+    if(step<questions.length) showNextQuestion();
+    else submitData();
+  }
+
+  function showNextQuestion(){
+    const currentQuestion=questions[step];
+    addMessage(currentQuestion.text);
+    if(currentQuestion.type==='select'){
+      const select=document.createElement('select'); select.id='userSelect';
+      select.innerHTML=currentQuestion.options.map(opt=>`<option value="${opt}">${opt}</option>`).join('');
+      const button=document.createElement('button'); button.textContent='Send'; button.onclick=handleUserInput;
+      inputContainer.appendChild(select); inputContainer.appendChild(button);
+    } else {
+      const input=document.createElement('input'); input.type=currentQuestion.type;
+      input.placeholder=currentQuestion.placeholder; input.id='userInput';
+      const button=document.createElement('button'); button.textContent='Send'; button.onclick=handleUserInput;
+      inputContainer.appendChild(input); inputContainer.appendChild(button);
+      input.focus();
+    }
+  }
+
+  async function submitData(){
+    try{
+      const res=await fetch('https://worldedx.app.n8n.cloud/webhook/worldedx-leads',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          "Customer Name": formData.customerName,
+          "Mail Id": formData.email,
+          "Phone Number": formData.phone,
+          "Opt In": formData.optIn
+        })
+      });
+      if(res.ok){
+        addMessage('Your details have been submitted successfully! Our team will contact you soon.');
+        inputContainer.innerHTML='';
+      } else addMessage('Something went wrong. Please try again later.');
+    }catch(err){
+      addMessage('Network error. Please try again later.');
+      console.error(err);
+    }
+  }
+
+  // Initialize chatbot
+  showNextQuestion();
+
+  // Toggle chat on header click
+  const chatHeader=document.getElementById('chatHeader');
+  chatHeader.addEventListener('click',()=>{
+    const body=chatBody.style.display;
+    chatBody.style.display=body==='none'?'flex':'none';
+    inputContainer.style.display=body==='none'?'flex':'none';
+  });
+</script>
+
                 <div data-premium-element-link="{&quot;type&quot;:&quot;url&quot;,&quot;link&quot;:{&quot;url&quot;:&quot;https:\/\/www.youtube.com\/@world_edx&quot;,&quot;is_external&quot;:&quot;&quot;,&quot;nofollow&quot;:&quot;&quot;,&quot;custom_attributes&quot;:&quot;&quot;},&quot;href&quot;:&quot;https:\/\/www.youtube.com\/@world_edx&quot;}"
                     style="cursor: pointer" class="elementor-element elementor-element-b8914b2 e-con-full premium-wrapper-link-yes e-flex e-con e-child" data-id="b8914b2" data-element_type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
                     <div data-premium-element-link="{&quot;type&quot;:&quot;url&quot;,&quot;link&quot;:{&quot;url&quot;:&quot;https:\/\/www.youtube.com\/@world_edx&quot;,&quot;is_external&quot;:&quot;&quot;,&quot;nofollow&quot;:&quot;&quot;,&quot;custom_attributes&quot;:&quot;&quot;},&quot;href&quot;:&quot;https:\/\/www.youtube.com\/@world_edx&quot;}"
@@ -2478,5 +2616,6 @@ Subscribe            </span>
 
 </html>
 <!-- Page optimized by LiteSpeed Cache @2025-09-22 17:02:26 -->
+
 
 <!-- Page cached by LiteSpeed Cache 7.5.0.1 on 2025-09-22 17:02:24 -->
